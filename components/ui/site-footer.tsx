@@ -1,51 +1,74 @@
 import Link from "next/link";
-import { Linkedin, Briefcase } from "lucide-react";
-import { XIcon } from "@/components/ui/x-icon";
+import { ArrowUpRight } from "lucide-react";
+
 import { siteConfig } from "@/lib/site";
 
 interface SiteFooterProps {
   variant?: "fixed" | "static";
 }
 
-export function SiteFooter({ variant = "fixed" }: SiteFooterProps) {
+export function SiteFooter({ variant = "static" }: SiteFooterProps) {
+  const isFixed = variant === "fixed";
+
   return (
     <footer
       className={
-        variant === "fixed"
-          ? "fixed bottom-0 left-0 right-0 z-40 bg-background/95 backdrop-blur-sm border-t border-border/50"
-          : "mt-12 border-t border-border/50 bg-background/95"
+        isFixed
+          ? "fixed bottom-0 left-0 right-0 z-40 border-t border-border/60 bg-background/92 backdrop-blur-md"
+          : "mt-24 border-t border-border/70 bg-background"
       }
     >
-      <div className="container mx-auto px-4 py-4 sm:py-5">
-        <div className="flex flex-col gap-3 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-          <span className="font-mono text-xs sm:text-sm">
-            {siteConfig.name} — {siteConfig.location}
-          </span>
-          <div className="flex items-center gap-4">
+      <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-12 lg:px-12">
+        <div className="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-1.5">
+            <p className="text-sm font-medium tracking-[-0.01em] text-foreground">
+              {siteConfig.name}
+            </p>
+            <p className="font-mono text-xs tabular-nums text-muted-foreground">
+              {siteConfig.location}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5 text-sm text-muted-foreground">
+            <Link
+              href="/"
+              className="transition-colors duration-150 hover:text-foreground"
+            >
+              Writing
+            </Link>
+            <Link
+              href="/portfolio"
+              className="transition-colors duration-150 hover:text-foreground"
+            >
+              Portfolio
+            </Link>
             <a
               href={siteConfig.links.x}
-              className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors"
-              aria-label="Personal projects on X"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 transition-colors duration-150 hover:text-foreground"
             >
-              <XIcon className="h-4 w-4" />
-              <span className="text-xs sm:text-sm">Projects</span>
+              X
+              <ArrowUpRight className="size-3 opacity-60" strokeWidth={1.75} />
+            </a>
+            <a
+              href={siteConfig.links.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 transition-colors duration-150 hover:text-foreground"
+            >
+              GitHub
+              <ArrowUpRight className="size-3 opacity-60" strokeWidth={1.75} />
             </a>
             <a
               href={siteConfig.links.linkedin}
-              className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors"
-              aria-label="Day job on LinkedIn"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 transition-colors duration-150 hover:text-foreground"
             >
-              <Linkedin className="h-4 w-4" />
-              <span className="text-xs sm:text-sm">Day job</span>
+              LinkedIn
+              <ArrowUpRight className="size-3 opacity-60" strokeWidth={1.75} />
             </a>
-            <Link
-              href="/portfolio"
-              className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors"
-              aria-label="Portfolio"
-            >
-              <Briefcase className="h-4 w-4" />
-              <span className="text-xs sm:text-sm">Portfolio</span>
-            </Link>
           </div>
         </div>
       </div>

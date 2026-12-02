@@ -7,9 +7,10 @@ import Image from "next/image";
 import Link from "next/link";
 import * as React from "react";
 import { ComponentProps } from "react";
-import { Linkedin, FileText } from "lucide-react";
+import { ArrowLeft, Linkedin, FileText } from "lucide-react";
 import { XIcon } from "@/components/ui/x-icon";
 import { SiteFooter } from "@/components/ui/site-footer";
+import { SiteHeader } from "@/components/ui/site-header";
 import { siteConfig } from "@/lib/site";
 
 // Import custom components for MDX
@@ -147,125 +148,149 @@ export default async function PostPage({
 
   return (
     <>
+      <SiteHeader className="hidden lg:block" />
       <MobileHeader anchors={anchors} />
-      <article className="container mx-auto px-4 pt-20 pb-16 lg:pt-16 lg:grid lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-12">
+
+      <article className="mx-auto max-w-6xl px-5 pt-20 pb-8 sm:px-8 lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-16 lg:px-12 lg:pt-14">
         <aside className="relative hidden lg:block">
-          <nav className="sticky top-24">
-            <Link href="/" className="mb-8 block text-xl font-semibold hover:text-primary transition">
-              {siteConfig.name}
+          <nav aria-label="Table of contents" className="sticky top-28">
+            <Link
+              href="/"
+              className="group mb-8 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground"
+            >
+              <ArrowLeft
+                className="size-3.5 transition-transform duration-150 group-hover:-translate-x-0.5"
+                strokeWidth={1.75}
+              />
+              Writing
             </Link>
-            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-              Jump ahead
-            </p>
-            <div className="space-y-2 border-l border-border/60 pl-3 text-sm">
-              {anchors.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    "block text-muted-foreground transition hover:text-primary",
-                    {
-                      "pl-2": item.level === 2,
-                      "pl-5 text-[13px]": item.level === 3,
-                      "pl-8 text-[12px]": item.level === 4,
-                    }
-                  )}
-                >
-                  {item.label}
-                </a>
-              ))}
+
+            {anchors.length > 0 && (
+              <>
+                <p className="mb-3 text-xs font-medium text-foreground">
+                  On this page
+                </p>
+                <div className="space-y-2 border-l border-border/70 pl-3.5 text-[13px] leading-snug">
+                  {anchors.map((item) => (
+                    <a
+                      key={item.href}
+                      href={item.href}
+                      className={cn(
+                        "block text-muted-foreground transition-colors duration-150 hover:text-primary",
+                        {
+                          "pl-0": item.level === 2,
+                          "pl-3 text-[12.5px]": item.level === 3,
+                          "pl-6 text-[12px]": item.level === 4,
+                        },
+                      )}
+                    >
+                      {item.label}
+                    </a>
+                  ))}
+                </div>
+              </>
+            )}
+
+            <div className="mt-8 flex items-center gap-3.5 border-t border-border/60 pt-5">
+              <a
+                href={siteConfig.links.x}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-muted-foreground transition-colors duration-150 hover:text-foreground"
+                aria-label="X"
+              >
+                <XIcon className="h-3.5 w-3.5" />
+              </a>
+              <a
+                href={siteConfig.links.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-muted-foreground transition-colors duration-150 hover:text-foreground"
+                aria-label="LinkedIn"
+              >
+                <Linkedin className="h-3.5 w-3.5" strokeWidth={1.75} />
+              </a>
+              <a
+                href={siteConfig.links.resume}
+                className="text-muted-foreground transition-colors duration-150 hover:text-foreground"
+                aria-label="Resume"
+              >
+                <FileText className="h-3.5 w-3.5" strokeWidth={1.75} />
+              </a>
             </div>
-<div className="mt-8 flex gap-3 pl-3">
-                              <a
-                                href={siteConfig.links.x}
-                                className="text-muted-foreground transition hover:text-primary"
-                                aria-label="X"
-                              >
-                                <XIcon className="h-4 w-4" />
-                              </a>
-                              <a
-                                href={siteConfig.links.linkedin}
-                                className="text-muted-foreground transition hover:text-primary"
-                                aria-label="LinkedIn"
-                              >
-                                <Linkedin className="h-4 w-4" />
-                              </a>
-                              <a
-                                href={siteConfig.links.resume}
-                                className="text-muted-foreground transition hover:text-primary"
-                                aria-label="Resume"
-                              >
-                                <FileText className="h-4 w-4" />
-                              </a>
-                            </div>
           </nav>
         </aside>
-        <div className="lg:max-w-3xl">
+
+        <div className="min-w-0 max-w-3xl">
           {process.env.NODE_ENV === "development" ? (
             <MdxPostEditor slug={slug} title={post.title} />
           ) : null}
-          <header className="mb-8">
-          <time className="text-sm text-muted-foreground">{post.date}</time>
-          <h1 className="mt-2 text-4xl font-bold tracking-tight">
-            {post.title}
-          </h1>
-          {post.summary && (
-            <p className="mt-4 text-lg text-muted-foreground">{post.summary}</p>
-          )}
-        </header>
-        <div className="prose prose-neutral dark:prose-invert max-w-none">
-          <MDXRemote
-            source={post.content}
-            components={{
-              // Override default img with Next.js Image
-              img: (props: MdxImageProps) => {
-                const { alt = "", ...rest } = props;
-                return (
-                  <Image
-                    {...rest}
-                    alt={alt}
-                    width={800}
-                    height={600}
-                    className="my-8 rounded-lg"
-                    sizes="(max-width: 768px) 100vw, 800px"
-                  />
-                );
-              },
-              // Custom chart components
-              ModelChart: (
-                props: Omit<ComponentProps<typeof ModelChart>, "data">
-              ) => <ModelChart data={rockBenchData} {...props} />,
-              MegaChart: (
-                props: Omit<ComponentProps<typeof MegaChart>, "data">
-              ) => <MegaChart data={rockBenchData} {...props} />,
-              // Video component
-              LocalVideo: (props: ComponentProps<typeof LocalVideo>) => (
-                <LocalVideo {...props} />
-              ),
-              GptMiniGallery,
-              SuddenJumpsGallery,
-              RockVotePrompt,
-              RockVoteTable,
-            }}
-            options={{
-              mdxOptions: {
-                remarkPlugins: [remarkGfm],
-                rehypePlugins: [
-                  [
-                    rehypePrettyCode,
-                    {
-                      theme: "github-dark",
-                      keepBackground: false,
-                    },
+
+          <header className="mb-10 border-b border-border/70 pb-8">
+            <time className="font-mono text-xs tabular-nums text-muted-foreground">
+              {post.date}
+            </time>
+            <h1 className="mt-3 text-3xl font-semibold leading-[1.1] tracking-[-0.028em] text-foreground sm:text-4xl lg:text-[42px]">
+              {post.title}
+            </h1>
+            {post.summary && (
+              <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
+                {post.summary}
+              </p>
+            )}
+          </header>
+
+          <div className="prose prose-neutral dark:prose-invert max-w-none">
+            <MDXRemote
+              source={post.content}
+              components={{
+                img: (props: MdxImageProps) => {
+                  const { alt = "", ...rest } = props;
+                  return (
+                    <Image
+                      {...rest}
+                      alt={alt}
+                      width={800}
+                      height={600}
+                      className="squircle media-ring my-8 rounded-[18px]"
+                      sizes="(max-width: 768px) 100vw, 800px"
+                    />
+                  );
+                },
+                ModelChart: (
+                  props: Omit<ComponentProps<typeof ModelChart>, "data">,
+                ) => <ModelChart data={rockBenchData} {...props} />,
+                MegaChart: (
+                  props: Omit<ComponentProps<typeof MegaChart>, "data">,
+                ) => <MegaChart data={rockBenchData} {...props} />,
+                LocalVideo: (props: ComponentProps<typeof LocalVideo>) => (
+                  <LocalVideo {...props} />
+                ),
+                GptMiniGallery,
+                SuddenJumpsGallery,
+                RockVotePrompt,
+                RockVoteTable,
+              }}
+              options={{
+                mdxOptions: {
+                  remarkPlugins: [remarkGfm],
+                  rehypePlugins: [
+                    [
+                      rehypePrettyCode,
+                      {
+                        theme: "github-dark",
+                        keepBackground: false,
+                      },
+                    ],
                   ],
-                ],
-              },
-            }}
-          />
-        </div>
-        <SiteFooter variant="static" />
+                },
+              }}
+            />
+          </div>
         </div>
       </article>
+
+      <SiteFooter variant="static" />
     </>
   );
 }

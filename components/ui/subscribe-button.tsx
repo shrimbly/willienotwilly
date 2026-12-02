@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { Mail, X, Loader2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Mail, X, Loader2, Check } from "lucide-react";
+
 import { cn } from "@/lib/utils";
 
 type SubscribeState = "idle" | "loading" | "success" | "error";
@@ -11,17 +12,32 @@ interface SubscribeButtonProps {
   variant?: "compact" | "full";
 }
 
-export function SubscribeButton({ className, variant = "compact" }: SubscribeButtonProps) {
+export function SubscribeButton({
+  className,
+  variant = "compact",
+}: SubscribeButtonProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [state, setState] = useState<SubscribeState>("idle");
   const [errorMessage, setErrorMessage] = useState("");
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsOpen(false);
+        setState("idle");
+        setErrorMessage("");
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen]);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    
     if (!email.trim()) return;
-    
+
     setState("loading");
     setErrorMessage("");
 
@@ -40,15 +56,16 @@ export function SubscribeButton({ className, variant = "compact" }: SubscribeBut
 
       setState("success");
       setEmail("");
-      
-      // Close modal after success
+
       setTimeout(() => {
         setIsOpen(false);
         setState("idle");
-      }, 2000);
+      }, 1800);
     } catch (err) {
       setState("error");
-      setErrorMessage(err instanceof Error ? err.message : "Something went wrong");
+      setErrorMessage(
+        err instanceof Error ? err.message : "Something went wrong",
+      );
     }
   }
 
@@ -65,67 +82,77 @@ export function SubscribeButton({ className, variant = "compact" }: SubscribeBut
         type="button"
         onClick={() => setIsOpen(true)}
         className={cn(
-          "inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors",
-          variant === "full" && "text-xs sm:text-sm",
-          className
+          "inline-flex items-center gap-1.5 text-muted-foreground transition-colors duration-150 hover:text-foreground",
+          className,
         )}
         aria-label="Subscribe to newsletter"
       >
-        <Mail className="h-4 w-4" />
-        {variant === "full" && <span>Subscribe</span>}
+        {variant === "compact" ? (
+          <Mail className="size-4" strokeWidth={1.75} />
+        ) : (
+          <span>Subscribe</span>
+        )}
       </button>
 
-      {/* Modal Backdrop */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="subscribe-dialog-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4 backdrop-blur-[6px]"
           onClick={handleClose}
         >
-          {/* Modal Content */}
           <div
-            className="relative w-full max-w-sm bg-background border border-border rounded-xl shadow-2xl p-6"
+            className="squircle relative w-full max-w-sm rounded-[24px] border border-border/80 bg-card p-6 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={handleClose}
-              className="absolute top-4 right-4 text-muted-foreground hover:text-foreground transition-colors"
+              className="absolute right-4 top-4 inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-[color,background-color,transform] duration-150 hover:bg-muted hover:text-foreground active:scale-[0.96]"
               aria-label="Close"
             >
-              <X className="h-4 w-4" />
+              <X className="size-4" strokeWidth={1.75} />
             </button>
 
-            <div className="mb-4">
-              <h2 className="text-lg font-semibold">Subscribe</h2>
-              <p className="text-sm text-muted-foreground mt-1">
-                Get notified when I publish new posts.
+            <div className="mb-5 pr-8">
+              <h2
+                id="subscribe-dialog-title"
+                className="text-lg font-semibold tracking-tight text-foreground"
+              >
+                Stay in the loop
+              </h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                Occasional notes when a new essay or project ships. No spam.
               </p>
             </div>
 
             {state === "success" ? (
-              <div className="py-4">
-                <span className="text-sm">Successfully subscribed</span>
+              <div className="flex items-center gap-2.5 rounded-xl bg-muted/70 px-4 py-3.5 text-sm font-medium text-foreground">
+                <Check className="size-4 text-primary" strokeWidth={2} />
+                <span>You&apos;re subscribed.</span>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} className="space-y-3">
                 <div>
                   <input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="your@email.com"
+                    placeholder="you@domain.com"
                     className={cn(
-                      "w-full px-4 py-2.5 rounded-lg border bg-background text-sm",
+                      "w-full rounded-[12px] border bg-background px-3.5 py-2.5 text-sm text-foreground",
                       "placeholder:text-muted-foreground/60",
-                      "focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary",
-                      "transition-colors",
-                      state === "error" ? "border-red-500" : "border-border"
+                      "transition-[border-color,box-shadow] duration-150 focus:border-foreground/50 focus:outline-none focus:ring-2 focus:ring-primary/20",
+                      state === "error" ? "border-destructive" : "border-border",
                     )}
                     disabled={state === "loading"}
                     autoFocus
                   />
                   {state === "error" && errorMessage && (
-                    <p className="text-xs text-red-500 mt-1.5">{errorMessage}</p>
+                    <p className="mt-1.5 text-xs text-destructive">
+                      {errorMessage}
+                    </p>
                   )}
                 </div>
 
@@ -133,17 +160,15 @@ export function SubscribeButton({ className, variant = "compact" }: SubscribeBut
                   type="submit"
                   disabled={state === "loading" || !email.trim()}
                   className={cn(
-                    "w-full py-2.5 px-4 rounded-lg text-sm font-medium transition-all",
-                    "bg-foreground text-background",
-                    "hover:bg-foreground/90",
-                    "disabled:opacity-50 disabled:cursor-not-allowed",
-                    "flex items-center justify-center gap-2"
+                    "flex w-full items-center justify-center gap-2 rounded-[12px] bg-foreground px-4 py-2.5 text-sm font-medium text-background",
+                    "transition-[opacity,transform] duration-150 ease-out hover:opacity-90 active:scale-[0.96]",
+                    "disabled:cursor-not-allowed disabled:opacity-45",
                   )}
                 >
                   {state === "loading" ? (
                     <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>Subscribing...</span>
+                      <Loader2 className="size-4 animate-spin" />
+                      <span>Subscribing…</span>
                     </>
                   ) : (
                     <span>Subscribe</span>
@@ -157,4 +182,3 @@ export function SubscribeButton({ className, variant = "compact" }: SubscribeBut
     </>
   );
 }
-

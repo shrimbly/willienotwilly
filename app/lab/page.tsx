@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+
+import { SiteFooter } from "@/components/ui/site-footer";
+import { SiteHeader } from "@/components/ui/site-header";
 
 export const metadata: Metadata = {
   title: "Lab",
@@ -163,45 +167,54 @@ const ITERATIONS: { project: string; entries: Iteration[] }[] = [
 
 export default function LabIndexPage() {
   return (
-    <div className="min-h-[100dvh] bg-gradient-to-br from-zinc-50 to-zinc-200 dark:from-zinc-900 dark:to-zinc-950">
-      <div className="mx-auto max-w-2xl px-6 py-16">
-        <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-          Lab
-        </p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight">
-          Experiments
-        </h1>
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          Isolated sketches for refining interaction ideas before they ship.
-        </p>
+    <>
+      <SiteHeader />
 
-        <div className="mt-12 flex flex-col gap-12">
+      <div className="mx-auto max-w-6xl px-5 pt-14 pb-8 sm:px-8 sm:pt-20 lg:px-12">
+        <header className="max-w-2xl">
+          <h1 className="text-4xl font-semibold leading-[1.06] tracking-[-0.03em] text-foreground sm:text-5xl">
+            Experiments
+          </h1>
+          <p className="mt-4 text-base leading-[1.68] text-muted-foreground sm:text-[17px]">
+            Isolated sketches for testing interaction physics, shaders, and time
+            instruments before they ship.
+          </p>
+        </header>
+
+        <div className="mt-16 flex flex-col gap-16">
           {ITERATIONS.map((group) => (
             <section key={group.project}>
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-                {group.project}
-              </h2>
-              <ul className="mt-4 flex flex-col gap-2">
+              <div className="flex items-baseline justify-between border-b border-border/80 pb-3">
+                <h2 className="text-sm font-medium text-foreground">
+                  {group.project}
+                </h2>
+                <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                  {String(group.entries.length).padStart(2, "0")}
+                </span>
+              </div>
+
+              <ul className="divide-y divide-border/55">
                 {group.entries.map((it) => (
                   <li key={it.slug}>
                     <Link
                       href={`/lab/${it.slug}`}
-                      className="group flex items-baseline gap-4 rounded-lg border border-foreground/10 bg-background/40 px-4 py-3 transition hover:border-foreground/30 hover:bg-background/70"
+                      className="group grid grid-cols-1 gap-1.5 py-5 transition-colors duration-150 sm:grid-cols-[84px_minmax(0,1fr)_auto] sm:items-baseline sm:gap-6"
                     >
-                      <span className="font-mono text-xs text-muted-foreground">
+                      <span className="font-mono text-xs tabular-nums text-muted-foreground">
                         {it.version}
                       </span>
-                      <span className="flex-1">
-                        <span className="block text-sm font-medium">
+                      <div className="min-w-0">
+                        <span className="block text-[15px] font-medium tracking-[-0.01em] text-foreground transition-colors duration-150 group-hover:text-primary sm:text-base">
                           {it.title}
                         </span>
-                        <span className="block text-xs text-muted-foreground">
+                        <span className="mt-1 block max-w-2xl text-sm leading-relaxed text-muted-foreground">
                           {it.note}
                         </span>
-                      </span>
-                      <span className="font-mono text-xs text-muted-foreground transition group-hover:translate-x-0.5">
-                        →
-                      </span>
+                      </div>
+                      <ArrowUpRight
+                        className="hidden size-4 shrink-0 text-muted-foreground/60 transition-[color,transform] duration-200 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary sm:block"
+                        strokeWidth={1.75}
+                      />
                     </Link>
                   </li>
                 ))}
@@ -210,6 +223,8 @@ export default function LabIndexPage() {
           ))}
         </div>
       </div>
-    </div>
+
+      <SiteFooter variant="static" />
+    </>
   );
 }
